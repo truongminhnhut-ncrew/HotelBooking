@@ -1,0 +1,7 @@
+# Compiled binaries and build outputs
+*.exe
+*.out
+*.o
+*.obj
+*.pdb
+*.ilk

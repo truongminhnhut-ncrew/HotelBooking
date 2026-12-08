@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản lý - Sunrise Hotel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,Segoe UI,sans-serif;background:#f4f6fa;color:#1d2433;display:flex}
+nav{width:190px;background:#12355b;color:#cfd9e8;padding:16px 0;position:sticky;top:0;height:100vh;flex:none}nav b{display:block;color:#f0d36b;padding:0 18px 14px;font-size:17px}
+nav a{display:block;padding:9px 18px;color:#cfd9e8;text-decoration:none}nav a:hover{background:#ffffff1f}nav div{padding:14px 18px}nav input{width:100%;margin:6px 0}
+main{flex:1;padding:18px 24px;min-width:0}h2{margin:22px 0 10px;font-size:18px}.card{background:#fff;border:1px solid #dde3ee;border-radius:12px;padding:14px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.k b{display:block;font-size:20px}.mut{color:#5b6679;font-size:12px}
+button,input,select{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid #c5cedd;background:#fff;color:inherit}button{background:#12355b;color:#fff;border:0;cursor:pointer}
+button.g{background:#fff;color:#12355b;border:1px solid #c5cedd}button.on{background:#c9a227;color:#12251f}.tag{color:#fff;padding:2px 10px;border-radius:99px;font-size:12px}
+.ch{display:flex;align-items:flex-end;gap:6px;height:170px;border-bottom:1px solid #dde3ee;margin-top:10px}.ch div{flex:1;background:#c9a227;border-radius:4px 4px 0 0}
+.lb{display:flex;gap:6px}.lb span{flex:1;text-align:center;font-size:11px;color:#5b6679}.fl{background:#bfeaf2;color:#0b3a46;padding:4px 10px;border-radius:6px;margin:14px 0 8px;font-weight:600}
+.fr{display:flex;flex-wrap:wrap;gap:10px}.rm{width:136px;background:#fff;border:1px solid #dde3ee;border-radius:8px;overflow:hidden;cursor:pointer;box-shadow:0 1px 3px #0002}
+.rh{color:#fff;text-align:center;font-weight:700;padding:3px}.rb{padding:6px 8px;font-size:12px;min-height:76px}table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:7px;border-bottom:1px solid #eef1f6;text-align:left}
+dialog{border:0;border-radius:14px;padding:18px;max-width:92vw;width:480px}dialog input,dialog select{display:block;width:100%;margin:4px 0}dialog pre{font-size:11px;overflow-x:auto}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:10px;display:none}
+.tb{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center}.pies{display:flex;gap:30px;flex-wrap:wrap;justify-content:space-around;margin-top:10px}.lg{display:flex;flex-direction:column;gap:4px;font-size:13px}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}button.tag{cursor:pointer}
+</style></head><body>
+<nav><b>SUNRISE HOTEL</b><a href="#bc">Báo cáo doanh thu</a><a href="#dp">Đặt phòng</a>
+<div><span class="mut" style="color:#9fb0c8">Ngày hệ thống (demo)</span><input type="date" id="today"><button id="sd2" class="g" style="width:100%">Đổi ngày</button><button id="lo" class="g" style="width:100%;margin-top:8px">Đăng xuất</button></div></nav>
+<main>
+<section id="bc"><h2 style="margin-top:0">Báo cáo doanh thu</h2><div class="k" id="kpi"></div>
+<div class="card" style="margin-top:10px"><div class="tb"><span><button data-m="days" class="on">Ngày</button> <button data-m="months" class="g">Tháng</button> <button data-m="years" class="g">Năm</button></span><span><button data-b="pay" class="on">Theo ngày thu tiền</button> <button data-b="stay" class="g">Theo ngày nhận phòng (gồm ngày sắp tới)</button></span></div><div class="mut" id="cap" style="margin-top:6px"></div><div id="ch"></div></div></section>
+<section id="dp"><h2>Đặt phòng</h2><div class="card"><div class="tb"><span>Xem ngày <input type="date" id="md" style="width:auto"></span><span id="chips"></span></div><div id="map"></div><span class="mut">Chọn trạng thái ở trên để lọc sơ đồ (mặc định chỉ hiện phòng đã đặt và đang ở). Bấm "Trống" rồi bấm vào phòng để đặt trước hoặc cho khách ở luôn.</span></div>
+<h3 style="margin:18px 0 8px">Danh sách đặt phòng</h3><select id="fs" style="margin-bottom:8px"><option value="-1">Tất cả trạng thái</option><option value="0">Đã xác nhận</option><option value="1">Đang lưu trú</option><option value="2">Đã trả phòng</option><option value="3">Đã hủy</option></select><div id="bks"></div></section>
+</main>
+<dialog id="lg"><h3>Đăng nhập quản lý</h3><input id="pw" type="password" placeholder="Mật khẩu quản lý"><button id="ok">Vào</button></dialog><dialog id="m"></dialog><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=v=>Number(v).toLocaleString('vi-VN')+' ₫',vn=d=>d.split('-').reverse().join('/'),iso=d=>d.split('/').reverse().join('-');
+const COL=['#2e8b3d','#e0a100','#d63232','#7b8190'],NM=['Trống','Đã đặt','Đang ở','Bảo trì'];
+let T=sessionStorage.at||'',INFO,RP,RM=[],BK=[],mode='days',ct='bar',bs='pay',SH=new Set([1,2]),INIT=0,PAL=['#12355b','#c9a227','#2e8b3d','#d63232','#7b8190','#6aa6e8'];
+const nextDay=d=>{const x=new Date(iso(d));x.setDate(x.getDate()+1);return x.toISOString().slice(0,10)};
+const btns=h=>`<p style="display:flex;gap:8px;flex-wrap:wrap">${h}<button class="g" onclick="$('#m').close()">Đóng</button></p>`;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',4000)}
+function lock(){T='';if(!$('#lg').open)$('#lg').showModal()}
+async function api(p,d){const r=await fetch('/api/'+p,{method:'POST',headers:{'X-Token':T},body:new URLSearchParams(d||{})});const j=await r.json();if(j.error){if(/đăng nhập/.test(j.error))lock();throw new Error(j.error)}return j}
+const run=f=>(async()=>{try{await f()}catch(e){toast(e.message)}})();
+$('#ok').onclick=()=>run(async()=>{T=(await api('admin/login',{password:$('#pw').value})).token;sessionStorage.at=T;$('#lg').close();await start()});
+$('#lo').onclick=()=>{sessionStorage.clear();lock()};$('#sd2').onclick=()=>run(async()=>{await api('date',{date:vn($('#today').value)});await start()});
+$('#md').onchange=()=>run(rooms);$('#fs').onchange=()=>draw();
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.className=x==b?'on':'g');chart()});
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ct=b.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.className=x==b?'on':'g');chart()});
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{bs=b.dataset.b;document.querySelectorAll('[data-b]').forEach(x=>x.className=x==b?'on':'g');chart()});
+async function start(){INFO=await api('info');$('#today').value=$('#md').value=iso(INFO.today);await load()}
+const load=()=>Promise.all([rep(),rooms(),bks()]);
+async function rep(){RP=await api('admin/report');const k=RP.kpi;$('#kpi').innerHTML=[['Hôm nay',money(k.day)],['Tháng này',money(k.month)],['Năm nay',money(k.year)],['Công suất hôm nay',k.occ.toFixed(0)+'%'],['Đang ở',k.inhouse+' phòng'],['Đến / đi hôm nay',k.arr+' / '+k.dep]].map(x=>`<div class="card"><span class="mut">${x[0]}</span><b>${x[1]}</b></div>`).join('');chart()}
+function chart(){const a=RP[bs][mode],OFF=RP.off[mode],m=Math.max(1,...a.map(x=>Math.abs(x.v))),bw={days:64,months:90,years:120}[mode],H=220,W=bw*a.length,Y=v=>H-Math.max(0,v)/m*(H-34);
+ const lab=v=>Math.abs(v)>=1e6?(v/1e6).toFixed(1).replace('.',',')+'tr':Math.abs(v)>=1e3?Math.round(v/1e3)+'k':v;
+ const bars=a.map((x,i)=>{const cx=bw*i+bw/2,y=Y(x.v),p=x.k.split('/'),l1=mode=='days'?p[0]+'/'+p[1]:mode=='months'?'T'+p[0]:p[0],l2=mode=='years'?'':p[p.length-1],c=i==OFF?'#12355b':i<OFF?'#8fb8e8':'#c9a227';
+  return `<rect x="${bw*i+bw*.18}" y="${y}" width="${bw*.64}" height="${H-y}" rx="4" fill="${c}"><title>${x.k}${i<OFF?' (sắp tới)':i==OFF?' (hôm nay)':''}: ${money(x.v)}</title></rect><text x="${cx}" y="${y-6}" font-size="12" font-weight="600" text-anchor="middle" fill="#1d2433">${x.v?lab(x.v):''}</text><text x="${cx}" y="${H+18}" font-size="13" font-weight="${i==OFF?700:400}" text-anchor="middle" fill="#1d2433">${l1}</text><text x="${cx}" y="${H+34}" font-size="11" text-anchor="middle" fill="#5b6679">${l2}</text>`}).join('');
+ $('#ch').innerHTML=`<div id="sc" style="overflow-x:auto;padding-bottom:8px"><svg width="${W}" height="${H+42}" viewBox="0 0 ${W} ${H+42}"><line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="#dde3ee"/>${bars}</svg></div>`;$('#sc').scrollLeft=bw*OFF;
+ $('#cap').textContent=(bs=='pay'?'Doanh thu theo ngày THU TIỀN':'Doanh thu theo ngày NHẬN PHÒNG (tiền đã thu cho lượt đặt, trừ hoàn tiền khi hủy)')+' · theo '+{days:'ngày',months:'tháng',years:'năm'}[mode]+' · cột xanh đậm = hôm nay (nằm bên trái màn hình), cột xanh nhạt = các kỳ sắp tới (kéo thanh cuộn sang trái), cột vàng = các kỳ đã qua (kéo sang phải)'+(a.some(x=>x.v)?'':' · Chưa có doanh thu')}
+async function rooms(){RM=(await api('admin/rooms',{date:vn($('#md').value)})).rooms;if(!INIT){INIT=1;if(!RM.some(r=>r.s==1||r.s==2))SH.add(0)}drawMap()}
+const tg=i=>{SH.has(i)?SH.delete(i):SH.add(i);drawMap()};
+function drawMap(){const c=[0,0,0,0],fl={};RM.forEach(r=>{c[r.s]++;if(SH.has(r.s))(fl[r.f]=fl[r.f]||[]).push(r)});
+ $('#chips').innerHTML=NM.map((n,i)=>`<button class="tag" onclick="tg(${i})" style="background:${SH.has(i)?COL[i]:'#fff'};color:${SH.has(i)?'#fff':COL[i]};border:1px solid ${COL[i]}">${n} ${c[i]}</button>`).join(' ');
+ $('#map').innerHTML=Object.keys(fl).length?Object.keys(fl).sort((a,b)=>b-a).map(f=>`<div class="fl">Tầng ${f} (${fl[f].length} phòng)</div><div class="fr">${fl[f].map(r=>`<div class="rm" onclick="room(${r.n})"><div class="rh" style="background:${COL[r.s]}">${r.n}</div><div class="rb">${r.tier} · ${r.bed}<br>${money(r.price)}<br>${r.guest?'<b>'+esc(r.guest)+'</b><br>'+r.in.slice(0,5)+' → '+r.out.slice(0,5):NM[r.s]}</div></div>`).join('')}</div>`).join(''):'<p class="mut">Không có phòng nào ở trạng thái đã chọn. Bấm "Trống" để chọn phòng đặt mới.</p>'}
+async function bks(){BK=(await api('admin/bookings')).bookings;draw()}
+function draw(){const f=+$('#fs').value;$('#bks').innerHTML='<table><tr><th>Mã<th>Phòng<th>Khách<th>Nhận → Trả<th>Trạng thái<th>Vào / ra thực tế<th>Đã thu (ròng)<th></tr>'+BK.filter(b=>f<0||b.status==f).map(b=>`<tr><td>#${b.id}<td>${b.room}<td>${esc(b.guest)}<br><span class="mut">${esc(b.phone)}</span><td>${b.in} → ${b.out}<td>${b.statusName}<td class="mut">${b.aIn}<br>${b.aOut}<td>${money(b.paid+b.extra-b.refund)}<td><button class="g" onclick="bk(${b.id})">Mở</button></tr>`).join('')+'</table>'}
+function room(n){const r=RM.find(x=>x.n==n),m=$('#m');if(r.s==1||r.s==2)return bk(r.bid);
+ if(r.s==3)m.innerHTML=`<h3>Phòng ${n} đang bảo trì</h3>`+btns(`<button onclick="mt(${n},0)">Kết thúc bảo trì</button>`);
+ else m.innerHTML=`<h3>Phòng ${n} · ${r.tier} · ${r.bed} · ${money(r.price)}/đêm</h3><input id="gn" placeholder="Họ tên khách"><input id="gp" placeholder="Số điện thoại"><input id="gc" placeholder="CCCD/CMND"><input id="ge" placeholder="Email (không bắt buộc)">
+ <span class="mut">Nhận phòng (dùng cho Đặt trước)</span><input type="date" id="gi" value="${iso(INFO.today)}"><span class="mut">Trả phòng</span><input type="date" id="go" value="${nextDay(INFO.today)}"><input id="gg" type="number" min="1" max="4" value="1"><span class="mut">Hình thức thanh toán (thu trước)</span><select id="gy">${INFO.payments.map((p,i)=>`<option value="${i}">${p.name} (phụ phí ${p.fee}%)</option>`).join('')}</select><div id="qv"></div>`
+ +btns(`<button class="g" onclick="qt(${n})">Xem số tiền</button><button onclick="nb(${n},1)">Thanh toán &amp; Ở luôn</button><button class="g" onclick="nb(${n},0)">Thanh toán &amp; Đặt trước</button><button class="g" onclick="mt(${n},1)">Bảo trì</button>`);m.showModal()}
+const nb=(n,now)=>run(async()=>{await api('admin/book',{name:$('#gn').value,phone:$('#gp').value,idCard:$('#gc').value,email:$('#ge').value,room:n,in:now?INFO.today:vn($('#gi').value),out:vn($('#go').value),guests:$('#gg').value,pay:$('#gy').value,now});$('#m').close();toast(now?'Đã nhận phòng '+n:'Đã đặt phòng '+n);await load()});
+const qt=n=>run(async()=>{const j=await api('admin/quote',{phone:$('#gp').value,room:n,in:vn($('#gi').value),out:vn($('#go').value),pay:$('#gy').value});$('#qv').innerHTML='<pre>'+esc(j.invoice)+'</pre>'});
+const mt=(n,on)=>run(async()=>{await api('admin/maint',{room:n,on});$('#m').close();await load()});
+function bk(id){const b=BK.find(x=>x.id==id);let a='';
+ if(b.status==0)a=`<button onclick="ac('checkin',${id})">Nhận phòng</button><button class="g" onclick="cx(${id})">Hủy đặt phòng</button>`;
+ if(b.status==1)a=`<select id="sv">${INFO.services.map(s=>`<option value="${s.id}">${s.name} - ${money(s.price)}/${s.unit}</option>`).join('')}</select><input id="sq" type="number" value="1" min="1"><button class="g" onclick="svc(${id})">Thêm dịch vụ</button><select id="py">${INFO.payments.map((p,i)=>`<option value="${i}">${p.name} (phụ phí ${p.fee}%)</option>`).join('')}</select><button onclick="pay(${id})">Xem hóa đơn & trả phòng</button>`;
+ $('#m').innerHTML=`<h3>Đặt phòng #${b.id} · Phòng ${b.room} · ${b.statusName}</h3><p><b>${esc(b.guest)}</b> · ${esc(b.phone)}<br>${b.in} → ${b.out}<br><span class="mut">Vào: ${b.aIn} · Ra: ${b.aOut}<br>Đã thanh toán trước: ${money(b.paid)} (${esc(b.method)})${b.extra?' · Dịch vụ thu khi trả phòng: '+money(b.extra):''}${b.refund?' · Đã hoàn '+money(b.refund)+' (giữ lại 30%)':''}</span></p><div id="iv"></div>`+btns(a);$('#m').showModal()}
+const cx=id=>run(async()=>{if(!confirm('Hủy đặt phòng này? Khách bị giữ lại 30% tiền đã thu trước, hoàn lại 70%.'))return;const j=await api('admin/cancel',{id});$('#m').close();toast('Đã hủy, hoàn lại '+money(j.refund));await load()});
+const ac=(p,id)=>run(async()=>{await api('admin/'+p,{id});$('#m').close();toast('Thành công');await load()});
+const svc=id=>run(async()=>{await api('admin/service',{id,service:$('#sv').value,qty:$('#sq').value});toast('Đã thêm dịch vụ vào hóa đơn')});
+const pay=id=>run(async()=>{const p=$('#py').value,j=await api('admin/preview',{id,pay:p});$('#iv').innerHTML='<pre>'+esc(j.invoice)+'</pre><button onclick="done('+id+','+p+')">Xác nhận đã thu tiền & trả phòng</button>'});
+const done=(id,p)=>run(async()=>{await api('admin/checkout',{id,pay:p});$('#m').close();toast('Đã trả phòng');await load()});
+T?run(start):$('#lg').showModal();
+</script></body></html>

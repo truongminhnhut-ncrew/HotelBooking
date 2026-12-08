@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunrise Hotel</title>
+<style>
+:root{--bg:#f4f6fa;--fg:#1d2433;--card:#fff;--pri:#12355b;--acc:#c9a227;--line:#dde3ee}
+@media(prefers-color-scheme:dark){:root{--bg:#10151f;--fg:#e8ecf4;--card:#1a2232;--pri:#6aa6e8;--line:#2c3750}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--fg)}
+header{background:#12355b;color:#fff;padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header b{font-size:18px;color:#f0d36b;margin-right:10px}header nav{display:flex;gap:6px;flex:1}
+button,input,select{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+button{background:var(--pri);color:#fff;border:0;cursor:pointer}button.ghost{background:transparent;color:inherit;border:1px solid var(--line)}
+header button{background:#ffffff22}header button.on{background:var(--acc);color:#12251f}
+main{max-width:980px;margin:18px auto;padding:0 14px}.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;gap:14px}
+.right{text-align:right;white-space:nowrap}.tag{background:var(--line);padding:1px 8px;border-radius:99px;font-size:12px}.tag.vip{background:var(--acc);color:#12251f}
+.bar form,.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:end}label{font-size:12px;display:block;opacity:.8}
+.floor{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}.floor b{width:60px}
+.cell{width:62px;padding:4px;text-align:center;border-radius:8px;font-weight:600}.cell small{display:block;font-weight:400;font-size:11px}
+.s0{background:#c9efd3;color:#14532d}.s1{background:#ffe3a3;color:#7a4b00}.s2{background:#ffb4b4;color:#7f1d1d}.s3{background:#cfd4dc;color:#444}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.stats b{display:block;font-size:20px}
+.row{display:grid;grid-template-columns:90px 1fr 130px;gap:8px;align-items:center;margin:4px 0}.row i{background:var(--acc);height:14px;border-radius:7px;display:block}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+dialog{border:0;border-radius:14px;padding:18px;max-width:92vw;background:var(--card);color:var(--fg)}dialog pre{font-size:12px;overflow-x:auto}
+dialog input{display:block;width:100%;margin:5px 0}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:10px;display:none;max-width:90vw}
+</style></head><body>
+<header><b>🌅 SUNRISE HOTEL</b>
+<nav><button data-v="search" class="on">Tìm phòng</button><button data-v="map">Sơ đồ</button><button data-v="mine" id="nMine">Đặt phòng của tôi</button><button data-v="admin" id="nAdmin">Quản lý</button></nav>
+<span title="Chế độ demo: đổi ngày hệ thống để thử check-in/out">📅 <input type="date" id="today"> <button class="ghost" id="setToday" style="color:#fff">Đổi</button></span>
+<span id="who"></span><button id="auth">Đăng nhập</button></header>
+<main>
+<section class="view on" id="v-search"><div class="card bar"><div><label>Nhận phòng</label><input type="date" id="in"></div><div><label>Trả phòng</label><input type="date" id="out"></div>
+<div><label>Số khách</label><select id="gu"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+<div><label>Hạng phòng</label><select id="ti"><option value="0">Tất cả</option><option value="1">Standard</option><option value="2">VIP</option></select></div>
+<div><label>Giường</label><select id="be"><option value="0">Tất cả</option><option value="1">Đơn</option><option value="2">Đôi</option></select></div><button id="go">Tìm phòng</button></div><div id="res"></div></section>
+<section class="view" id="v-map"><div class="bar"><input type="date" id="md"><span>
+<span class="cell s0">Trống</span> <span class="cell s1">Đã đặt</span> <span class="cell s2">Đang ở</span> <span class="cell s3">Bảo trì</span></span></div><div id="map"></div><small>S/V = Standard/VIP · 1/2 = giường đơn/đôi</small></section>
+<section class="view" id="v-mine"><div id="mine"></div></section>
+<section class="view" id="v-admin"><div id="adm"></div></section>
+</main>
+<dialog id="login"><h3>Đăng nhập khách hàng</h3><input id="lp" placeholder="Số điện thoại"><button id="doLogin">Đăng nhập</button>
+<h3>Đăng ký mới</h3><input id="rn" placeholder="Họ tên"><input id="rp" placeholder="Số điện thoại"><input id="re" placeholder="Email"><input id="rc" placeholder="CCCD/CMND"><button id="doReg">Đăng ký</button>
+<h3>Quản lý</h3><input id="ap" type="password" placeholder="Mật khẩu (mặc định admin123)"><button id="doAdm">Vào khu quản lý</button> <button class="ghost" onclick="$('#login').close()">Đóng</button></dialog>
+<dialog id="dlg"></dialog><div id="toast"></div>
+<script>
+let token=sessionStorage.token||'',role=sessionStorage.role||'',who=sessionStorage.who||'',info={services:[],payments:[]},view='search';
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=v=>Number(v).toLocaleString('vi-VN')+' ₫',vn=d=>d.split('-').reverse().join('/'),iso=d=>d.split('/').reverse().join('-');
+async function api(p,d){const r=await fetch('/api/'+p,{method:'POST',headers:{'X-Token':token},body:new URLSearchParams(d||{})});const j=await r.json();if(j.error)throw new Error(j.error);return j}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',4000)}
+const run=f=>(async()=>{try{await f()}catch(e){toast(e.message)}})();
+function ask(html,ok){return new Promise(res=>{const d=$('#dlg');d.innerHTML=html+`<p><button id="y">${ok}</button> <button id="n" class="ghost">Đóng</button></p>`;d.showModal();$('#y').onclick=()=>{d.close();res(true)};$('#n').onclick=()=>{d.close();res(false)}})}
+function show(v){view=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));
+ if(v=='map')loadMap();if(v=='mine')loadMine();if(v=='admin')loadAdmin()}
+function refresh(){$('#who').textContent=who;$('#auth').textContent=token?'Đăng xuất':'Đăng nhập';$('#nMine').style.display=role=='c'?'':'none';$('#nAdmin').style.display=role=='a'?'':'none';
+ if(!token&&(view=='mine'||view=='admin'))view='search';show(view)}
+async function auth(p,d){const j=await api(p,d);token=j.token;role=j.role;who=j.name;Object.assign(sessionStorage,{token,role,who});$('#login').close();refresh();toast('Xin chào '+who)}
+$('#auth').onclick=()=>{if(token){token=role=who='';sessionStorage.clear();refresh()}else $('#login').showModal()};
+$('#doLogin').onclick=()=>run(()=>auth('login',{phone:$('#lp').value}));
+$('#doReg').onclick=()=>run(()=>auth('register',{name:$('#rn').value,phone:$('#rp').value,email:$('#re').value,idCard:$('#rc').value}));
+$('#doAdm').onclick=()=>run(()=>auth('admin/login',{password:$('#ap').value}));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$('#setToday').onclick=()=>run(async()=>{await api('date',{date:vn($('#today').value)});await init();toast('Đã đổi ngày hệ thống')});
+$('#go').onclick=()=>run(search);$('#md').onchange=()=>run(loadMap);
+async function search(){const j=await api('search',{in:vn($('#in').value),out:vn($('#out').value),guests:$('#gu').value,tier:$('#ti').value,bed:$('#be').value});
+ $('#res').innerHTML=j.rooms.length?j.rooms.map(r=>`<div class="card"><div><b>Phòng ${r.n}</b> <span class="tag ${r.tier=='VIP'?'vip':''}">${r.tier}</span><br>${r.bed} · tối đa ${r.cap} khách<br><small>${esc(r.amen)}</small><br>${r.cnt?'⭐ '+r.rating.toFixed(1)+'/5 ('+r.cnt+' đánh giá)':'Chưa có đánh giá'}</div>
+ <div class="right">${money(r.price)}/đêm<br><b>${money(r.total)}</b><br><small>${j.nights} đêm</small><br><button onclick="book(${r.n})">Đặt phòng</button></div></div>`).join(''):'<p>Không còn phòng phù hợp.</p>'}
+const book=n=>run(async()=>{if(role!='c'){$('#login').showModal();return}const py=prompt('Thanh toán trước khi đặt - chọn hình thức (nhập số):\n'+info.payments.map((p,i)=>(i+1)+'. '+p.name+' (phụ phí '+p.fee+'%)').join('\n'),'1');if(!py)return;await api('book',{room:n,in:vn($('#in').value),out:vn($('#out').value),guests:$('#gu').value,pay:py-1});toast('Đặt phòng thành công! Xem ở "Đặt phòng của tôi".');await search()});
+async function loadMap(){const j=await api('map',{date:vn($('#md').value)}),fl={};j.rooms.forEach(r=>(fl[r.f]=fl[r.f]||[]).push(r));
+ $('#map').innerHTML=Object.keys(fl).sort((a,b)=>b-a).map(f=>`<div class="floor"><b>Tầng ${f}</b>${fl[f].map(r=>`<span class="cell s${r.s}">${r.n}<small>${r.c}</small></span>`).join('')}</div>`).join('')}
+async function loadMine(){const j=await api('bookings');$('#mine').innerHTML=j.bookings.length?j.bookings.reverse().map(b=>`<div class="card"><div><b>#${b.id} · Phòng ${b.room}</b> <span class="tag ${b.tier=='VIP'?'vip':''}">${b.tier}</span> ${b.bed}<br>${b.in} → ${b.out} · <b>${b.statusName}</b><br><small>Vào: ${b.aIn} · Ra: ${b.aOut}</small></div>
+ <div class="right">${b.status==2?'Đã trả '+money(b.paid):'Tạm tính '+money(b.est)}<br>${[
+ b.status==0?`<button onclick="act('checkin',${b.id})">Nhận phòng</button> <button class="ghost" onclick="act('cancel',${b.id})">Hủy</button>`:'',
+ b.status==1?`<button class="ghost" onclick="svc(${b.id})">Gọi dịch vụ</button> <button onclick="pay(${b.id})">Trả phòng</button>`:'',
+ b.status==2?(b.reviewed?'<small>Đã đánh giá ✓</small>':`<button onclick="rev(${b.id})">Đánh giá</button>`):''].join('')}</div></div>`).join(''):'<p>Bạn chưa có đặt phòng nào.</p>'}
+const act=(p,id)=>run(async()=>{await api(p,{id});toast('Thành công');await loadMine()});
+const svc=id=>run(async()=>{const s=prompt('Nhập mã dịch vụ:\n'+info.services.map(x=>x.id+'. '+x.name+' - '+money(x.price)+'/'+x.unit).join('\n'));if(!s)return;const q=prompt('Số lượng:','1');if(!q)return;await api('service',{id,service:s,qty:q});toast('Đã thêm dịch vụ');await loadMine()});
+const pay=id=>run(async()=>{const m=prompt('Chọn phương thức thanh toán (nhập số):\n'+info.payments.map((p,i)=>(i+1)+'. '+p.name+' (phụ phí '+p.fee+'%)').join('\n'),'1');if(!m)return;const j=await api('preview',{id,pay:m-1});
+ if(await ask('<pre>'+esc(j.invoice)+'</pre>','Thanh toán & trả phòng')){await api('checkout',{id,pay:m-1});toast('Trả phòng thành công! Mời bạn đánh giá dịch vụ.');await loadMine()}});
+const rev=id=>run(async()=>{const s=prompt('Chấm 1-5 cho: sạch sẽ, phục vụ, tiện nghi (cách nhau bằng dấu cách)','5 5 5');if(!s)return;const [c,v,f]=s.trim().split(/\s+/);await api('review',{id,c,s:v,f,comment:prompt('Nhận xét (có thể bỏ trống):','')||''});toast('Cảm ơn bạn đã đánh giá!');await loadMine()});
+const bars=a=>a.length?(m=>a.map(x=>`<div class="row"><span>${x.k}</span><i style="width:${Math.max(3,x.v/m*100)}%"></i><b>${money(x.v)}</b></div>`).join(''))(Math.max(...a.map(x=>x.v))):'<p>Chưa có doanh thu.</p>';
+async function loadAdmin(){const j=await api('dashboard');$('#adm').innerHTML=`<div class="stats"><div><small>Tổng doanh thu</small><b>${money(j.total)}</b></div><div><small>Công suất hôm nay</small><b>${j.occ.toFixed(1)}%</b></div><div><small>Đánh giá trung bình</small><b>${j.reviews?j.rating.toFixed(1)+'/5':'—'}</b></div><div><small>Số lượt đặt phòng</small><b>${j.bookings}</b></div></div>
+ <h3>Doanh thu theo tháng</h3>${bars(j.months)}<h3>Doanh thu theo hạng phòng</h3>${bars(j.tiers)}<h3>Khách hàng (${j.customers.length})</h3><table><tr><th>Họ tên<th>SĐT<th>Hạng<th>Điểm</tr>${j.customers.map(c=>`<tr><td>${esc(c.name)}<td>${esc(c.phone)}<td>${c.tier}<td>${c.points}</tr>`).join('')}</table>`}
+async function init(){info=await api('info');$('#today').value=$('#md').value=$('#in').value=iso(info.today);const d=new Date($('#in').value);d.setDate(d.getDate()+1);$('#out').min=$('#in').value;$('#out').value=d.toISOString().slice(0,10);refresh()}
+run(init);
+</script></body></html>
